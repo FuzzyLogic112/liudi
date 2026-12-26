@@ -65,6 +65,17 @@ beforeEach(async () => {
 });
 
 describe("local case transactions", () => {
+  it("sorts restored cases by the instant of the update across time zones", async () => {
+    const earlier = { ...makeCase(), updatedAt: "2026-09-27T01:00:00+08:00" };
+    const later = { ...makeCase(), updatedAt: "2026-09-26T18:00:00.000Z" };
+    await insertCaseWithAttachments(earlier, []);
+    await insertCaseWithAttachments(later, []);
+    expect((await listCases()).map((item) => item.id)).toEqual([
+      later.id,
+      earlier.id,
+    ]);
+  });
+
   it("retains two identically named attachments and deletes only the selected event attachments", async () => {
     const record = makeCase();
     await saveCase(record);
