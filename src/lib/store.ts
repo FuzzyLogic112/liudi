@@ -78,7 +78,8 @@ function metadata(record: CaseRecord): CaseMetadata {
 
 export async function listCases(): Promise<CaseRecord[]> {
   const records = await (await db()).getAll("cases");
-  return records.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  // Imported timestamps may have different UTC offsets.
+  return records.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
 }
 
 /** Existing records always retain the latest stored events, even with an old UI snapshot. */
